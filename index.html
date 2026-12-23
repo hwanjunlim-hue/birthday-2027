@@ -43,9 +43,11 @@ svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-
 .row{display:grid;grid-template-columns:2fr 3fr;gap:16px;text-align:left}
 label{font-size:.97rem;letter-spacing:-.025em;font-weight:650;display:block}
 label small{font-size:.81rem;font-weight:400;color:#746947;margin-left:6px}
-input,button{font:inherit;font-size:1rem;appearance:none;border-radius:9px}
-input{background:#ffffffb8;color:#223b34;display:block;width:100%;min-width:0;padding:12px 14px;margin-top:6px;font-weight:400;border:1px solid #cfc5ac;height:50px}
-input::placeholder{color:#827e73;opacity:1}
+input,textarea,button{font:inherit;font-size:1rem;appearance:none;border-radius:9px}
+input,textarea{background:#ffffffb8;color:#223b34;display:block;width:100%;min-width:0;padding:12px 14px;margin-top:6px;font-weight:400;border:1px solid #cfc5ac;height:50px}
+input::placeholder,textarea::placeholder{color:#827e73;opacity:1}
+.message{grid-column:1/-1}
+textarea{height:104px;min-height:92px;resize:vertical}
 :focus-visible{outline:3px solid #c4943a;outline-offset:3px}
 button{display:flex;justify-content:center;align-items:center;gap:12px;width:100%;padding:13px;min-height:54px;margin:20px auto 0;border:1px solid #123f39;background:#124e46;color:#fffdf1;font-weight:600;letter-spacing:.025em;cursor:pointer;box-shadow:inset 0 0 0 3px #124e46,inset 0 0 0 4px #c2a46485;transition:background-color .2s}
 button svg{width:22px;height:22px;color:#f6d692}
@@ -100,7 +102,8 @@ button{margin-top:18px}
 <form id="rsvp" method="post">
 <div class="row">
 <label>참석자 이름<input id="guest" name="name" autocomplete="name" placeholder="이름을 적어 주세요" required maxlength="50" enterkeyhint="next"></label>
-<label>먹고 싶은 음식<small>선택</small><input id="food" name="food" placeholder="예) 감바스, 봉골레 파스타" maxlength="200" enterkeyhint="send"></label>
+<label>먹고 싶은 음식<small>선택</small><input id="food" name="food" placeholder="예) 감바스, 봉골레 파스타" maxlength="200" enterkeyhint="next"></label>
+<label class="message">순록이한테 해주고 싶은 말<small>선택</small><textarea id="message" name="message" rows="3" maxlength="1000" placeholder="순록이에게 편하게 한마디 남겨 주세요."></textarea></label>
 </div>
 <button type="submit" id="send" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.6"/><path d="m3 6 9 7 9-7M3 18l6-6m12 6-6-6"/></svg><span>참석할게요</span></button>
 <p id="error" role="alert"></p>
@@ -133,12 +136,12 @@ form.addEventListener("submit",async(event)=>{
   try{
     const response=await fetch("https://atabtfcilseoiwajfcff.supabase.co/functions/v1/birthday-rsvp",{
       method:"POST",credentials:"omit",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({name,food:food.value.trim()}),signal:ctl.signal
+      body:JSON.stringify({name,food:food.value.trim(),message:byId("message").value.trim()}),signal:ctl.signal
     });
     if(response.status===201 && (await response.json()).ok===true){
       form.reset();form.hidden=true;byId("done").hidden=false;byId("done").focus({preventScroll:true});
     }else if(response.status===429) error.textContent="요청이 많아요. 1분 뒤에 다시 보내 주세요.";
-    else if(response.status===400) error.textContent="이름과 음식을 확인하고 다시 보내 주세요.";
+    else if(response.status===400) error.textContent="입력한 내용을 확인하고 다시 보내 주세요.";
     else if(response.status===504) error.textContent="저장 여부를 확인하지 못했어요. 다시 보내기 전에 주최자에게 확인해 주세요.";
     else error.textContent="참석 신청이 완료되지 않았어요. 잠시 후 다시 시도해 주세요.";
   }catch{
